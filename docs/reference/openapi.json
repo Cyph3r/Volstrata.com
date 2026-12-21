@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "VolStrata Public API",
-    "version": "2026-09-28",
+    "version": "2026-12-15",
     "summary": "Options-gamma, greeks, flow, valuation and market-context capabilities, projected from the capability catalogue.",
     "description": "Generated from the published capability catalogue.\n\nEvery path is the canonical `/api/v1` spelling — the ONE surface (the /api/v2 alias is retired).\n\nEach operation carries its plan/entitlement floor (`x-plan-tier` slug, `x-plan-tier-name` customer-facing name, `x-policy-key`). Widget-feeding JSON reads fold in the shared `freshness` contract (`components.schemas.Freshness`) and the `delivery` contract (`components.schemas.Delivery`), which states whether a body is the live or a delayed lane and what would clear the delay. A small set of published literal-path reads (the daily-proof scorecard, the forecast backtest, the exposure projection and the Master Read) are projected alongside the catalogue.\n\nTELLING OUR REFUSALS FROM THE EDGE'S (write your client against this): every refusal issued by this API is RFC 9457 JSON (`application/problem+json`) carrying a `type` URL, a stable `code`, a `request_id`, and `ok: false`. If a refusal body is NOT JSON, it never reached us — it came from the CDN edge, which answers in `text/plain` (measured example: the Python stdlib's default `Python-urllib/*` User-Agent is refused 403 at the edge with a plain-text `error code: 1010` before we ever see the request; set any User-Agent, or use `requests`/`curl`). And check the HTTP status before the body shape: a rate-limit refusal is `429` with `code: \"rate_limited\"` and `ok: false` — a collector that only reads `body[\"series\"]` off a 429 records a normal empty day, which is a silent wrong answer, not a missing one.",
     "termsOfService": "https://volstrata.com/legal/terms",
@@ -16,8 +16,8 @@
       "email": "support@volstrata.com"
     },
     "x-copyright": "Copyright 2026 Volstrata.com - https://volstrata.com",
-    "x-api-version": "2026-09-28",
-    "x-catalog-fingerprint": "sha256:effea7406006c1cf2af82b839dfafb1934a227cc0e4ddad4b88d5134b04d95c2",
+    "x-api-version": "2026-12-15",
+    "x-catalog-fingerprint": "sha256:d4e001aae804fe7d3df6e12f277c4bdbf1a151bcf26016bd3217f5938f010295",
     "x-base": "/api/v1"
   },
   "servers": [
@@ -52,8 +52,16 @@
       "description": "backtest capabilities (2)"
     },
     {
+      "name": "bigprint",
+      "description": "bigprint capabilities (3)"
+    },
+    {
       "name": "briefing",
       "description": "briefing capabilities (2)"
+    },
+    {
+      "name": "bundles",
+      "description": "bundles capabilities (14)"
     },
     {
       "name": "calendar",
@@ -77,7 +85,7 @@
     },
     {
       "name": "cvd",
-      "description": "cvd capabilities (2)"
+      "description": "cvd capabilities (3)"
     },
     {
       "name": "dealergamma",
@@ -97,11 +105,11 @@
     },
     {
       "name": "flow",
-      "description": "flow capabilities (1)"
+      "description": "flow capabilities (3)"
     },
     {
       "name": "forecast",
-      "description": "forecast capabilities (3)"
+      "description": "forecast capabilities (7)"
     },
     {
       "name": "fundamentals",
@@ -117,7 +125,7 @@
     },
     {
       "name": "gex",
-      "description": "gex capabilities (16)"
+      "description": "gex capabilities (20)"
     },
     {
       "name": "government",
@@ -149,7 +157,11 @@
     },
     {
       "name": "market",
-      "description": "market capabilities (8)"
+      "description": "market capabilities (9)"
+    },
+    {
+      "name": "market_weather",
+      "description": "market_weather capabilities (1)"
     },
     {
       "name": "meta",
@@ -160,6 +172,14 @@
       "description": "news capabilities (1)"
     },
     {
+      "name": "odds",
+      "description": "odds capabilities (1)"
+    },
+    {
+      "name": "odds_lab",
+      "description": "odds_lab capabilities (3)"
+    },
+    {
       "name": "options_activity",
       "description": "options_activity capabilities (1)"
     },
@@ -168,8 +188,16 @@
       "description": "orderflow capabilities (4)"
     },
     {
+      "name": "overnight",
+      "description": "overnight capabilities (2)"
+    },
+    {
       "name": "portfolio",
       "description": "portfolio capabilities (1)"
+    },
+    {
+      "name": "prediction",
+      "description": "prediction capabilities (2)"
     },
     {
       "name": "rates",
@@ -232,6 +260,10 @@
       "description": "strategy capabilities (2)"
     },
     {
+      "name": "studies",
+      "description": "studies capabilities (4)"
+    },
+    {
       "name": "symbol",
       "description": "symbol capabilities (2)"
     },
@@ -265,6 +297,3276 @@
     }
   ],
   "paths": {
+    "/api/v1/bigprint/recent": {
+      "get": {
+        "operationId": "bigprint.recent",
+        "summary": "bigprint.recent (Pro)",
+        "description": "The most recent large option prints (bubbles) for one underlying, newest first: strike, right, expiry, side, premium, size and time. Accepts an API key.",
+        "tags": [
+          "bigprint"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
+        "x-policy-key": "bigprints",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "underlying",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "session",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/bigprint/aggregate": {
+      "get": {
+        "operationId": "bigprint.aggregate",
+        "summary": "bigprint.aggregate (Pro)",
+        "description": "Large option prints bucketed by time and strike, the same aggregate the chart's bubbles draw. Accepts an API key.",
+        "tags": [
+          "bigprint"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
+        "x-policy-key": "bigprints",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "underlying",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "session",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/flow/sweeps": {
+      "get": {
+        "operationId": "flow.sweeps",
+        "summary": "flow.sweeps (Pro)",
+        "description": "flow.sweeps: Volstrata heuristic (method volstrata_heuristic), not exchange-certified. The default kind is the chart's diamond: price runs a liquidity level into or near a dealer wall (Pro), using the chart's sensitivity settings. The other kind is the Options Activity burst: 3 or more same-side prints on one contract within 2 seconds, 20+ contracts in total (Ultra). Unavailable inputs return available=false with gaps.",
+        "tags": [
+          "flow"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
+        "x-policy-key": "ict",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sensitivity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/overnight/futures": {
+      "get": {
+        "operationId": "overnight.futures",
+        "summary": "overnight.futures (Ultra)",
+        "description": "Overnight futures candles for an index, converted to index terms, with the contract and basis used.",
+        "tags": [
+          "overnight"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "overlay_overnight",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/overnight/session_levels": {
+      "get": {
+        "operationId": "overnight.session_levels",
+        "summary": "overnight.session_levels (Ultra)",
+        "description": "The overnight high and low since the cash close, in index terms. Globex open, prior cash close and Globex VWAP are null until a server source is published.",
+        "tags": [
+          "overnight"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "overlay_overnight",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/live_gex_strip.json": {
+      "get": {
+        "operationId": "gex.live_strip",
+        "summary": "gex.live_strip (Ultra)",
+        "description": "The live GEX strip snapshot for one underlying.",
+        "tags": [
+          "gex"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "live_gex_strip",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "window",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "today"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/gex/remarks": {
+      "get": {
+        "operationId": "gex.remarks",
+        "summary": "gex.remarks (Free)",
+        "description": "The latest GEX book with between-frame re-marks applied. Null marks mean no re-mark is available.",
+        "tags": [
+          "gex"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "free",
+        "x-plan-tier-name": "Free",
+        "x-policy-key": "public",
+        "x-aliases": "",
+        "security": [],
+        "x-anonymous-access": "yes",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "greeks",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "per_side",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/streams/bigprints": {
+      "get": {
+        "operationId": "bigprint.stream",
+        "summary": "bigprint.stream (Pro)",
+        "description": "Server-sent event stream of large option prints, up to 5 underlyings. Accepts an API key with read:data scope; counts toward the account's 3 concurrent streams.",
+        "tags": [
+          "bigprint"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Server-sent events; consume as a streaming HTTP response."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
+        "x-policy-key": "bigprints",
+        "x-aliases": "",
+        "x-transport": "sse",
+        "x-mcp-callable": false,
+        "x-rest-equivalents": [
+          "bigprint.recent",
+          "bigprint.aggregate"
+        ],
+        "x-sdk-exclusion-reason": "SSE requires streaming HTTP; no finite SDK method is generated.",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "underlyings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/streams/gex_strip": {
+      "get": {
+        "operationId": "gex.live_strip.stream",
+        "summary": "gex.live_strip.stream (Ultra)",
+        "description": "Server-sent event stream of the live GEX strip. Use gex.live_strip for a single snapshot.",
+        "tags": [
+          "gex"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Server-sent events; consume as a streaming HTTP response."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "live_gex_strip",
+        "x-aliases": "",
+        "x-transport": "sse",
+        "x-mcp-callable": false,
+        "x-rest-equivalents": [
+          "gex.live_strip"
+        ],
+        "x-sdk-exclusion-reason": "SSE requires streaming HTTP; no finite SDK method is generated.",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "underlyings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/streams/marks": {
+      "get": {
+        "operationId": "gex.remarks.stream",
+        "summary": "gex.remarks.stream (Free)",
+        "description": "Server-sent event stream of between-frame re-marks. Requires sign-in or an API key and live data access.",
+        "tags": [
+          "gex"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Server-sent events; consume as a streaming HTTP response."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "free",
+        "x-plan-tier-name": "Free",
+        "x-policy-key": "public",
+        "x-aliases": "",
+        "x-transport": "sse",
+        "x-mcp-callable": false,
+        "x-rest-equivalents": [
+          "gex.remarks"
+        ],
+        "x-sdk-exclusion-reason": "SSE requires streaming HTTP; no finite SDK method is generated.",
+        "security": [],
+        "x-anonymous-access": "yes",
+        "parameters": [
+          {
+            "name": "underlyings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/streams/volumeheat": {
+      "get": {
+        "operationId": "flow.volume_heat.stream",
+        "summary": "flow.volume_heat.stream (Edge)",
+        "description": "Server-sent event stream of volume heat.",
+        "tags": [
+          "flow"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Server-sent events; consume as a streaming HTTP response."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "edge",
+        "x-plan-tier-name": "Edge",
+        "x-policy-key": "volume_heat",
+        "x-aliases": "",
+        "x-transport": "sse",
+        "x-mcp-callable": false,
+        "x-rest-equivalents": [],
+        "x-sdk-exclusion-reason": "SSE requires streaming HTTP; no finite SDK method is generated.",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "underlyings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/prediction/brief.json": {
+      "get": {
+        "operationId": "prediction.brief",
+        "summary": "prediction.brief (Pro)",
+        "description": "Stored daily morning brief for an authenticated Pro account. In-app read only; the native dark flag and explicit superadmin preview remain authoritative. An absent stored brief is not generated by this read.",
+        "tags": [
+          "prediction"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
+        "x-policy-key": "forecast",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/prediction/receipt.json": {
+      "get": {
+        "operationId": "prediction.receipt",
+        "summary": "prediction.receipt (Pro)",
+        "description": "Canonical stored post-mortem and daily brief receipt for an authenticated Pro account. Native redaction, original grader and dark flags are preserved; missing issue/grade custody is not reconstructed.",
+        "tags": [
+          "prediction"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
+        "x-policy-key": "forecast",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/odds/reaction.json": {
+      "get": {
+        "operationId": "odds.reaction",
+        "summary": "odds.reaction (Pro)",
+        "description": "Descriptive retained event-domain co-movement for Pro accounts. Existing odds arm/review and data visibility gates remain authoritative. Sparse, capped or unavailable histories are explicit refusals; this read calls no vendor.",
+        "tags": [
+          "odds"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not available: the surface is dark or the caller lacks the grant (deliberately indistinguishable).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
+        "x-policy-key": "odds_reaction",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "MACRO"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/range_odds.json": {
+      "get": {
+        "operationId": "odds_lab.range_odds",
+        "summary": "odds_lab.range_odds (Pro)",
+        "description": "Odds Lab containment odds: close inside PW..CW and RTH range inside EM, frozen at 10:00 CT. A figure is served only where its cell passed the walk-forward gate (n >= 30, >= 30 sessions, Brier skill above every null); otherwise null.",
+        "tags": [
+          "odds_lab"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
+        "x-policy-key": "forecast",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/range_budget.json": {
+      "get": {
+        "operationId": "odds_lab.range_budget",
+        "summary": "odds_lab.range_budget (Edge)",
+        "description": "Odds Lab Range Budget: realized RTH range over the opening-IV one-day move, and the share of the session elapsed. Descriptive.",
+        "tags": [
+          "odds_lab"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "edge",
+        "x-plan-tier-name": "Edge",
+        "x-policy-key": "terminal",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/odds_ledger.json": {
+      "get": {
+        "operationId": "odds_lab.ledger",
+        "summary": "odds_lab.ledger (Free)",
+        "description": "Odds Lab ledger: per served odds kind, n, sessions and walk-forward Brier skill with its interval; a row with n < 30 carries n only.",
+        "tags": [
+          "odds_lab"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "free",
+        "x-plan-tier-name": "Free",
+        "x-policy-key": "public",
+        "x-aliases": "",
+        "security": [],
+        "x-anonymous-access": "yes"
+      }
+    },
+    "/api/v1/market_weather/today.json": {
+      "get": {
+        "operationId": "market_weather.today",
+        "summary": "market_weather.today (Free)",
+        "description": "Market Weather today card: sky, expected range in points, the 5-session outlook and yesterday's grade for everyone; fuel burned and days like this for Edge+; served containment odds for Pro+. A field whose source is not ready is null.",
+        "tags": [
+          "market_weather"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "free",
+        "x-plan-tier-name": "Free",
+        "x-policy-key": "public",
+        "x-aliases": "",
+        "security": [],
+        "x-anonymous-access": "yes",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/forecast/yesterday.json": {
+      "get": {
+        "operationId": "forecast.yesterday",
+        "summary": "forecast.yesterday (Free)",
+        "description": "Public prior-session frozen forecast issues and stored native claim grades for SPX or NDX. Missing original issue, outcome or resolver custody remains explicit; a single settled result is not aggregate skill.",
+        "tags": [
+          "forecast"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "free",
+        "x-plan-tier-name": "Free",
+        "x-policy-key": "public",
+        "x-aliases": "",
+        "security": [],
+        "x-anonymous-access": "yes",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/forecast/settled-record.json": {
+      "get": {
+        "operationId": "forecast.settled_record",
+        "summary": "forecast.settled_record (Free)",
+        "description": "Public exact frozen forecast issue and its stored settled outcome. Requires the native session date, fl_ issue identity and fr_ receipt identity; unavailable or mismatched custody is not reconstructed.",
+        "tags": [
+          "forecast"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The backing store is unavailable on this read.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "state"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "free",
+        "x-plan-tier-name": "Free",
+        "x-policy-key": "public",
+        "x-aliases": "",
+        "security": [],
+        "x-anonymous-access": "yes",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "record",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "receipt",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/forecast/settled-claim.json": {
+      "get": {
+        "operationId": "forecast.settled_claim",
+        "summary": "forecast.settled_claim (Free)",
+        "description": "Public exact frozen house claim and native resolver grade. Requires the original claim, resolver version and cr_ receipt identity. No new resolver or post-hoc aggregate skill claim is introduced.",
+        "tags": [
+          "forecast"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The backing store is unavailable on this read.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No settled claim matches these ids.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "state"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "free",
+        "x-plan-tier-name": "Free",
+        "x-policy-key": "public",
+        "x-aliases": "",
+        "security": [],
+        "x-anonymous-access": "yes",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "claim",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "receipt",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/forecast/arena-issued.json": {
+      "get": {
+        "operationId": "forecast.arena_issued",
+        "summary": "forecast.arena_issued (Pro)",
+        "description": "Pro account historical replay of original retained SPX or NDX forecast issues at an explicit native Unix replay clock. The native account entitlement and causal availability checks remain authoritative; no forecast is issued or regenerated.",
+        "tags": [
+          "forecast"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The backing store is unavailable on this read.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "state"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
+        "x-policy-key": "forecast",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "replay_t",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/universe_gamma": {
+      "get": {
+        "operationId": "bundles.universe_gamma",
+        "summary": "bundles.universe_gamma (Ultra)",
+        "description": "Gross unsigned EOD gamma ranks. Derived summaries only; account API key and existing monthly quota required; native privacy and arm gates retained.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/oi_change": {
+      "get": {
+        "operationId": "bundles.oi_change",
+        "summary": "bundles.oi_change (Ultra)",
+        "description": "Clearing OI changes. Derived summaries only; account API key and existing monthly quota required; native privacy and arm gates retained.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/oi_vintage": {
+      "get": {
+        "operationId": "bundles.oi_vintage",
+        "summary": "bundles.oi_vintage (Ultra)",
+        "description": "Clearing OI age summary. Derived summaries only; account API key and existing monthly quota required; native privacy and arm gates retained.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/hedge_bill": {
+      "get": {
+        "operationId": "bundles.hedge_bill",
+        "summary": "bundles.hedge_bill (Ultra)",
+        "description": "Dealer hedge shock summary. Derived summaries only; account API key and existing monthly quota required; native privacy and arm gates retained.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/spread_radar": {
+      "get": {
+        "operationId": "bundles.spread_radar",
+        "summary": "bundles.spread_radar (Ultra)",
+        "description": "Decoded package census. Derived summaries only; account API key and existing monthly quota required; native privacy and arm gates retained.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/off_exchange": {
+      "get": {
+        "operationId": "bundles.off_exchange",
+        "summary": "bundles.off_exchange (Ultra)",
+        "description": "Off-exchange share summary. Derived summaries only; account API key and existing monthly quota required; native privacy and arm gates retained.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/whale_history": {
+      "get": {
+        "operationId": "bundles.whale_history",
+        "summary": "bundles.whale_history (Ultra)",
+        "description": "Whale outcomes: native outcome producer pending. Typed unavailable until outcomes exist; raw bursts are never exported. Account API key and existing monthly quota required.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/ticker_vix_vrp": {
+      "get": {
+        "operationId": "bundles.ticker_vix_vrp",
+        "summary": "bundles.ticker_vix_vrp (Ultra)",
+        "description": "Model-free volatility and VRP. Derived summaries only; account API key and existing monthly quota required; native privacy and arm gates retained.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/iv_rank": {
+      "get": {
+        "operationId": "bundles.iv_rank",
+        "summary": "bundles.iv_rank (Ultra)",
+        "description": "Trailing 252-session IV Rank, not ten-year history. Derived summary only, no request-time backfill. Account API key and existing monthly quota required.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/vx_term": {
+      "get": {
+        "operationId": "bundles.vx_term",
+        "summary": "bundles.vx_term (Ultra)",
+        "description": "VX curve shape and carry. Derived summaries only; account API key and existing monthly quota required; native privacy and arm gates retained.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/structure": {
+      "get": {
+        "operationId": "bundles.structure",
+        "summary": "bundles.structure (Ultra)",
+        "description": "Structure bundle: current derived gamma ranks, OI changes and age, hedge shocks. Native gates and existing monthly API allowance retained.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/flow": {
+      "get": {
+        "operationId": "bundles.flow",
+        "summary": "bundles.flow (Ultra)",
+        "description": "Flow bundle: derived package census and off-exchange share. Whale outcomes typed unavailable while producer is pending. No raw print export.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/vol": {
+      "get": {
+        "operationId": "bundles.vol",
+        "summary": "bundles.vol (Ultra)",
+        "description": "Vol bundle: derived ticker volatility, VRP, 252-session IV Rank and VX shape. Account API key and shared monthly allowance required.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/data-bundles/catalog": {
+      "get": {
+        "operationId": "bundles.catalog",
+        "summary": "bundles.catalog (Ultra)",
+        "description": "Derived-only structure, flow and vol bundle metadata and existing account monthly API allowance. Metadata does not assert native data availability.",
+        "tags": [
+          "bundles"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "ultra",
+        "x-plan-tier-name": "Ultra",
+        "x-policy-key": "research_exotics",
+        "x-aliases": "",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/gex/bars": {
       "get": {
         "operationId": "gex.bars",
@@ -286,6 +3588,16 @@
           },
           "400": {
             "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -351,6 +3663,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-plan-tier": "free",
@@ -402,6 +3724,16 @@
           },
           "400": {
             "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -467,6 +3799,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-plan-tier": "free",
@@ -518,6 +3860,16 @@
           },
           "400": {
             "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -779,6 +4131,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-plan-tier": "edge",
@@ -846,6 +4208,16 @@
           },
           "400": {
             "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -941,6 +4313,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-plan-tier": "edge",
@@ -1017,6 +4399,16 @@
           },
           "400": {
             "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1828,6 +5220,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-plan-tier": "free",
@@ -1879,6 +5281,16 @@
           },
           "400": {
             "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1944,6 +5356,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-plan-tier": "free",
@@ -1995,6 +5417,16 @@
           },
           "400": {
             "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2083,6 +5515,16 @@
           },
           "403": {
             "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2194,6 +5636,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-plan-tier": "edge",
@@ -2298,6 +5750,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-plan-tier": "edge",
@@ -2395,6 +5857,16 @@
           },
           "403": {
             "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3552,6 +7024,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-plan-tier": "free",
@@ -3612,6 +7094,16 @@
           },
           "400": {
             "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5339,6 +8831,71 @@
         ]
       }
     },
+    "/api/v1/breadth": {
+      "get": {
+        "operationId": "market.breadth",
+        "summary": "market.breadth (Free)",
+        "description": "`market.breadth` capability. Market internals as data: for each symbol ($UVOL, $DVOL, $TICK, $TRIN, $ADD, $VOLD, $ADVN, $DECN, the Nasdaq $UVOLQ, $DVOLQ, $TICKQ, $TRINQ, and $ADSPD, $TICKA, $TRINI) the latest reading and the intraday series for one New York session. `symbols` is a comma list (default all), `day` is YYYY-MM-DD (default the newest session). A reading the vendor did not supply is absent, never zero.",
+        "tags": [
+          "market"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "free",
+        "x-plan-tier-name": "Free",
+        "x-policy-key": "public",
+        "x-aliases": "",
+        "security": [],
+        "x-anonymous-access": "yes",
+        "parameters": [
+          {
+            "name": "symbols",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "json"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/market/monitor": {
       "get": {
         "operationId": "market.monitor",
@@ -6638,6 +10195,19 @@
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
               }
             }
           },
@@ -6717,8 +10287,8 @@
     "/api/v1/ai/brief": {
       "get": {
         "operationId": "ai.brief",
-        "summary": "ai.brief (Edge)",
-        "description": "`ai.brief` capability. Requires the Edge plan or above. Advertised canonical route. Alias of GET /api/v1/research/brief/<ticker>.",
+        "summary": "ai.brief (Pro)",
+        "description": "`ai.brief` capability. Requires the Pro plan or above. Advertised canonical route. Alias of GET /api/v1/research/brief/<ticker>.",
         "tags": [
           "ai"
         ],
@@ -6772,10 +10342,20 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
-        "x-plan-tier": "edge",
-        "x-plan-tier-name": "Edge",
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
         "x-policy-key": "ai_brief",
         "x-aliases": "GET /api/v1/research/brief/<ticker>",
         "security": [
@@ -7612,6 +11192,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-plan-tier": "edge",
@@ -7881,6 +11471,16 @@
           },
           "403": {
             "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8251,8 +11851,8 @@
     "/api/v1/cvd/series": {
       "get": {
         "operationId": "cvd.series",
-        "summary": "cvd.series (Edge)",
-        "description": "`cvd.series` capability. Requires the Edge plan or above. Advertised canonical route. Alias of GET /api/v1/cvd/<symbol>.",
+        "summary": "cvd.series (Pro)",
+        "description": "`cvd.series` capability. Requires the Pro plan or above. Advertised canonical route. Alias of GET /api/v1/cvd/<symbol>.",
         "tags": [
           "cvd"
         ],
@@ -8308,8 +11908,8 @@
             }
           }
         },
-        "x-plan-tier": "edge",
-        "x-plan-tier-name": "Edge",
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
         "x-policy-key": "cvd",
         "x-aliases": "GET /api/v1/cvd/<symbol>",
         "security": [
@@ -8385,11 +11985,11 @@
         ]
       }
     },
-    "/api/v1/cvd/signal": {
+    "/api/v1/cvd/latest": {
       "get": {
-        "operationId": "cvd.signal",
-        "summary": "cvd.signal (Edge)",
-        "description": "`cvd.signal` capability. Requires the Edge plan or above. Advertised canonical route. Alias of GET /api/v1/cvd/<symbol>/signal.",
+        "operationId": "cvd.latest",
+        "summary": "cvd.latest (Pro)",
+        "description": "`cvd.latest` capability. The newest cumulative-volume-delta tick for one futures stream plus the stream state, without the series. Same serve window and floor as cvd.series.",
         "tags": [
           "cvd"
         ],
@@ -8445,8 +12045,111 @@
             }
           }
         },
-        "x-plan-tier": "edge",
-        "x-plan-tier-name": "Edge",
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
+        "x-policy-key": "cvd",
+        "x-aliases": "GET /api/v1/cvd/<symbol>/latest",
+        "security": [
+          {
+            "ApiKeyBearer": []
+          },
+          {
+            "ApiKeyQuery": []
+          }
+        ],
+        "x-anonymous-access": "no",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "symbol",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "json"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/cvd/signal": {
+      "get": {
+        "operationId": "cvd.signal",
+        "summary": "cvd.signal (Pro)",
+        "description": "`cvd.signal` capability. Requires the Pro plan or above. Advertised canonical route. Alias of GET /api/v1/cvd/<symbol>/signal.",
+        "tags": [
+          "cvd"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (anonymous caller on a credentialed route).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Upgrade required — plan tier below the capability's floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
         "x-policy-key": "cvd",
         "x-aliases": "GET /api/v1/cvd/<symbol>/signal",
         "security": [
@@ -8509,8 +12212,8 @@
     "/api/v1/ai/analysis": {
       "get": {
         "operationId": "ai.analysis",
-        "summary": "ai.analysis (Edge)",
-        "description": "`ai.analysis` capability. Requires the Edge plan or above. Advertised canonical route. Alias of GET /api/v1/ai/analysis.json.",
+        "summary": "ai.analysis (Pro)",
+        "description": "`ai.analysis` capability. Requires the Pro plan or above. Advertised canonical route. Alias of GET /api/v1/ai/analysis.json.",
         "tags": [
           "ai"
         ],
@@ -8542,6 +12245,19 @@
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
               }
             }
           },
@@ -8566,8 +12282,8 @@
             }
           }
         },
-        "x-plan-tier": "edge",
-        "x-plan-tier-name": "Edge",
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
         "x-policy-key": "ai_brief",
         "x-aliases": "GET /api/v1/ai/analysis.json",
         "security": [
@@ -9602,6 +13318,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-plan-tier": "free",
@@ -10591,6 +14317,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-plan-tier": "free",
@@ -11154,6 +14890,16 @@
           },
           "403": {
             "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12985,7 +16731,7 @@
       "get": {
         "operationId": "orderflow.impulse",
         "summary": "orderflow.impulse (Ultra)",
-        "description": "`orderflow.impulse` capability. Requires the Ultra plan or above for LIVE data. The Order Flow series as the State surface reads it — the same per-second classified session accumulation as `orderflow.series`, with the State family's freemium behaviour and its `since=` incremental cursor. WHAT IT IS NOT: an exchange order book or a raw per-print tape. Resets at the 09:30 ET session open. DELAYED-VS-LIVE: below the Ultra floor the body is age-shifted 15 minutes and stamped `delayed:1` / `delay_secs` / `as_of`; those keys are ABSENT on a live serve. (`orderflow.series` is the sibling that REFUSES under-tier instead of delaying.)",
+        "description": "`orderflow.impulse` capability. Requires the Ultra plan or above for LIVE data. The Order Flow series as the State surface reads it — the same per-second classified session accumulation as `orderflow.series`, with its `since=` incremental cursor. WHAT IT IS NOT: an exchange order book or a raw per-print tape. Resets at the 09:30 ET session open. An Ultra or higher plan is required before classified flow is served; lower tiers receive a refusal.",
         "tags": [
           "orderflow"
         ],
@@ -13119,7 +16865,7 @@
       "get": {
         "operationId": "orderflow.trade_side",
         "summary": "orderflow.trade_side (Pro)",
-        "description": "`orderflow.trade_side` capability. Requires the Pro plan or above for LIVE data. Classified session flow bucketed by execution level relative to the prevailing quote (above ask · ask · mid · bid · below bid) × call/put × {premium $, volume, trade count}. Derived per-bucket AGGREGATES only — never per-print rows. FIDELITY IS ALWAYS STAMPED: `fidelity` is `session_diff` when classified live across the session and `eod_snapshot` when classified once at the close, with `fidelity_note` spelling out the difference; branch on it rather than assuming intraday fidelity. `available:false` (with `substrate` and `warming`) is the honest answer when neither path has data. DELAYED-VS-LIVE: below the Pro floor the body is age-shifted 15 minutes and stamped `delayed:1` / `delay_secs` / `as_of`; those keys are ABSENT on a live serve.",
+        "description": "`orderflow.trade_side` capability. Requires Pro or above. Classified session flow bucketed by execution level relative to the prevailing quote (above ask · ask · mid · bid · below bid) × call/put × {premium $, volume, trade count}. Derived per-bucket AGGREGATES only — never per-print rows. FIDELITY IS ALWAYS STAMPED: `fidelity` is `session_diff` when classified live across the session and `eod_snapshot` when classified once at the close, with `fidelity_note` spelling out the difference; branch on it rather than assuming intraday fidelity. `available:false` (with `substrate` and `warming`) is the honest answer when neither path has data. Lower tiers are refused before any classified flow is served.",
         "tags": [
           "orderflow"
         ],
@@ -13585,8 +17331,8 @@
     "/api/v1/social/digest": {
       "get": {
         "operationId": "social.digest",
-        "summary": "social.digest (Edge)",
-        "description": "`social.digest` capability. Requires the Edge plan or above. Advertised canonical route. Alias of GET /api/v1/social/digest.json.",
+        "summary": "social.digest (Pro)",
+        "description": "`social.digest` capability. Requires the Pro plan or above. Advertised canonical route. Alias of GET /api/v1/social/digest.json.",
         "tags": [
           "social"
         ],
@@ -13642,8 +17388,8 @@
             }
           }
         },
-        "x-plan-tier": "edge",
-        "x-plan-tier-name": "Edge",
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
         "x-policy-key": "ai_brief",
         "x-aliases": "GET /api/v1/social/digest.json",
         "security": [
@@ -13696,8 +17442,8 @@
     "/api/v1/ai/market_summary": {
       "get": {
         "operationId": "ai.market_summary",
-        "summary": "ai.market_summary (Edge)",
-        "description": "`ai.market_summary` capability. Requires the Edge plan or above. Advertised canonical route. Alias of GET /api/v1/ai/market-summary.",
+        "summary": "ai.market_summary (Pro)",
+        "description": "`ai.market_summary` capability. Requires the Pro plan or above. Advertised canonical route. Alias of GET /api/v1/ai/market-summary.",
         "tags": [
           "ai"
         ],
@@ -13753,8 +17499,8 @@
             }
           }
         },
-        "x-plan-tier": "edge",
-        "x-plan-tier-name": "Edge",
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
         "x-policy-key": "ai_brief",
         "x-aliases": "GET /api/v1/ai/market-summary",
         "security": [
@@ -13790,8 +17536,8 @@
     "/api/v1/ai/setup_explainer": {
       "get": {
         "operationId": "ai.setup_explainer",
-        "summary": "ai.setup_explainer (Edge)",
-        "description": "`ai.setup_explainer` capability. Requires the Edge plan or above. Advertised canonical route. Alias of GET /api/v1/ai/setup-explainer.",
+        "summary": "ai.setup_explainer (Pro)",
+        "description": "`ai.setup_explainer` capability. Requires the Pro plan or above. Advertised canonical route. Alias of GET /api/v1/ai/setup-explainer.",
         "tags": [
           "ai"
         ],
@@ -13847,8 +17593,8 @@
             }
           }
         },
-        "x-plan-tier": "edge",
-        "x-plan-tier-name": "Edge",
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
         "x-policy-key": "ai_brief",
         "x-aliases": "GET /api/v1/ai/setup-explainer",
         "security": [
@@ -13912,6 +17658,16 @@
           },
           "400": {
             "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -14000,6 +17756,16 @@
           },
           "403": {
             "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -14104,6 +17870,16 @@
           },
           "403": {
             "description": "Forbidden — role below the floor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -14547,6 +18323,16 @@
           },
           "400": {
             "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found — no published data for this ticker/session.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -15534,7 +19320,7 @@
     "/api/v1/briefing/gameplan": {
       "get": {
         "operationId": "briefing.gameplan",
-        "summary": "briefing.gameplan (Edge)",
+        "summary": "briefing.gameplan (Pro)",
         "description": "`briefing.gameplan` capability. The morning Game Plan archive plus its rolling self-grade record — misses shown with the same prominence as hits, graded deterministically at EOD. `day` reads one stored plan; `days` sets the archive lookback (max 60).",
         "tags": [
           "briefing"
@@ -15591,8 +19377,8 @@
             }
           }
         },
-        "x-plan-tier": "edge",
-        "x-plan-tier-name": "Edge",
+        "x-plan-tier": "pro",
+        "x-plan-tier-name": "Pro",
         "x-policy-key": "ai_brief",
         "x-aliases": "GET /api/v1/gameplan.json",
         "security": [
@@ -15677,6 +19463,19 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16402,6 +20201,19 @@
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
               }
             }
           },
@@ -16487,6 +20299,19 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -17136,6 +20961,321 @@
         ]
       }
     },
+    "/api/v1/studies/sector-gamma": {
+      "get": {
+        "operationId": "studies.sector_gamma",
+        "summary": "studies.sector_gamma (Free)",
+        "description": "`studies.sector_gamma` capability. 🌊 CHARACTER. Dealer net gamma rolled up across the eleven sector ETFs, with each sector's own reading, how many were measured, and market breadth (how many polled books are long gamma). An absent sector is listed as absent, never as zero.",
+        "tags": [
+          "studies"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "free",
+        "x-plan-tier-name": "Free",
+        "x-policy-key": "public",
+        "x-aliases": "GET /api/v1/studies/sector-gamma",
+        "security": [],
+        "x-anonymous-access": "yes",
+        "parameters": [
+          {
+            "name": "basis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "auto|etf_book|weighted_constituents"
+            }
+          },
+          {
+            "name": "zero_tol",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/studies/time-of-day": {
+      "get": {
+        "operationId": "studies.time_of_day",
+        "summary": "studies.time_of_day (Free)",
+        "description": "`studies.time_of_day` capability. 🌊 CHARACTER. The average intraday shape of the dealer book in 5-minute buckets over the window, with N per bucket. When the window crosses a computation change, the combined curve is withheld and one curve per segment is published instead.",
+        "tags": [
+          "studies"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "free",
+        "x-plan-tier-name": "Free",
+        "x-policy-key": "public",
+        "x-aliases": "GET /api/v1/studies/time-of-day",
+        "security": [],
+        "x-anonymous-access": "yes",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket_min",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "5"
+            }
+          },
+          {
+            "name": "include_non_rth",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "false"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/studies/strike-retro": {
+      "get": {
+        "operationId": "studies.strike_retro",
+        "summary": "studies.strike_retro (Free)",
+        "description": "`studies.strike_retro` capability. 🌊 CHARACTER. Which strike mattered on a session: strikes ranked by how much dealer exposure they carried through regular hours, with coverage counts.",
+        "tags": [
+          "studies"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "free",
+        "x-plan-tier-name": "Free",
+        "x-policy-key": "public",
+        "x-aliases": "GET /api/v1/studies/strike-retro",
+        "security": [],
+        "x-anonymous-access": "yes",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "10"
+            }
+          },
+          {
+            "name": "rth_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "true"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/studies/book-grader": {
+      "get": {
+        "operationId": "studies.book_grader",
+        "summary": "studies.book_grader (Free)",
+        "description": "`studies.book_grader` capability. 🌊 CHARACTER. Which book was right: the OI-derived levels (to 2026-08-25) and the volume-derived levels (from 2026-08-26) graded on the same score over their own eras, each with its day count. The two eras never overlap, so this is two separate grades side by side, not a head-to-head on the same days.",
+        "tags": [
+          "studies"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (invalid params / cursor).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-plan-tier": "free",
+        "x-plan-tier-name": "Free",
+        "x-policy-key": "public",
+        "x-aliases": "GET /api/v1/studies/book-grader",
+        "security": [],
+        "x-anonymous-access": "yes",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SPX"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "book",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "oi|volume"
+            }
+          },
+          {
+            "name": "label",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "daily"
+            }
+          },
+          {
+            "name": "max_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "20"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/accuracy/did_it_hold": {
       "get": {
         "operationId": "accuracy.did_it_hold",
@@ -17672,7 +21812,56 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "type": "object",
+                  "description": "Rates-curve read. `enabled:false` (with a `reason`) when the surface is switched off; otherwise the curve, spreads, conditions and a per-series `freshness` verdict.",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "freshness": {
+                      "type": "object",
+                      "description": "Per-series honest-freshness verdict. `ok` is true only when no series is firing; `series` maps each series id to its own verdict. NOT the uniform `Freshness` contract: this page's data is daily/weekly macro, so the verdict is per series, not one live/stale clock.",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "n": {
+                          "type": "integer"
+                        },
+                        "n_firing": {
+                          "type": "integer"
+                        },
+                        "firing": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "series": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      },
+                      "required": [
+                        "ok",
+                        "n",
+                        "n_firing",
+                        "firing",
+                        "series"
+                      ],
+                      "additionalProperties": true
+                    },
+                    "delivery": {
+                      "$ref": "#/components/schemas/Delivery"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ],
+                  "additionalProperties": true
                 }
               }
             }
@@ -17768,7 +21957,7 @@
           },
           "live": {
             "type": "boolean",
-            "description": "known timestamp AND age within the feed threshold"
+            "description": "known timestamp AND age within the feed threshold. OPTIONAL: some no-data / sandbox responses omit it; a client derives it as `not stale` when absent (D-E03-FRESHNESS-LIVE-1210 A)"
           },
           "stale": {
             "type": "boolean",
@@ -17784,7 +21973,6 @@
           }
         },
         "required": [
-          "live",
           "stale",
           "stale_after_seconds"
         ],
